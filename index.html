@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#241a15">
+<title>幻想郷 電子小神社</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<noscript>
+  <div style="font-family:monospace;color:#f7efdd;background:#241a15;padding:24px;text-align:center;">
+    この神社は JavaScript が必要です。ブラウザの設定を確認してください。
+  </div>
+</noscript>
+
+<div id="app">
+  <!-- 背景（黄昏神社 / 社殿内部，由 JS 逐像素绘制） -->
+  <canvas id="bg" width="320" height="200" aria-hidden="true"></canvas>
+  <div id="bgTint" aria-hidden="true"></div>
+
+  <!-- 子页面右上角常驻退出（无需任何交互即可返回主页） -->
+  <button class="exit-sub hidden" id="btn-exit-sub" type="button" aria-label="神社へ戻る" title="神社へ戻る">✕</button>
+
+  <main id="views">
+
+    <!-- ⛩ 入口 -->
+    <section class="screen" id="screen-entrance">
+      <div class="enter-wrap">
+        <h1 class="title-main">幻想郷<br>電子小神社</h1>
+        <p class="sub">今日も、よい一日になりますように。</p>
+        <button class="pbtn pbtn-big" id="btn-enter" type="button">参拝する</button>
+        <p class="foot-note">※鈴の音が響きます。</p>
+      </div>
+    </section>
+
+    <!-- 🌿 神社主页 -->
+    <section class="screen hidden" id="screen-home">
+      <header class="topbar">
+        <span class="brand">幻想郷 電子小神社</span>
+        <button class="mini-btn" id="btn-sound" type="button">音：ON</button>
+      </header>
+      <div class="home-body">
+        <p class="greet" id="greet"></p>
+        <nav class="menu panel-wood">
+
+          <button class="menu-item" data-go="omairi" type="button">
+            <span class="mi-ico" id="ico-bell"></span>
+            <span class="mi-txt">お参り</span>
+          </button>
+          <button class="menu-item" data-go="omikuji" type="button">
+            <span class="mi-ico" id="ico-senbako"></span>
+            <span class="mi-txt">おみくじ</span>
+          </button>
+          <button class="menu-item" data-go="negai" type="button">
+            <span class="mi-ico" id="ico-ema"></span>
+            <span class="mi-txt">願い事</span>
+          </button>
+          <button class="menu-item" data-go="records" type="button">
+            <span class="mi-ico" id="ico-scroll"></span>
+            <span class="mi-txt">願い事記録</span>
+          </button>
+          <button class="menu-item" data-go="harae" type="button">
+            <span class="mi-ico" id="ico-harae"></span>
+            <span class="mi-txt">厄払い</span>
+          </button>
+          <!-- 隐藏彩蛋入口（阴阳玉，无文字提示） -->
+          <button class="secret-orb" id="secret-orb" type="button" aria-label="?"></button>
+        </nav>
+        <p class="foot-note"><span class="ico-inline" id="ico-leaf"></span>ここは、あなただけの小さな神社。</p>
+      </div>
+    </section>
+
+    <!-- 🔔 お参り -->
+    <section class="screen hidden" id="screen-omairi">
+      <div class="sub-wrap">
+        <h2 class="title-sub">お参り</h2>
+        <div class="card panel-paper">
+          <div class="step" id="step-bell">
+            <div class="bell-stage">
+              <div id="bell-swing">
+                <div class="bell-rope"></div>
+                <canvas id="ico-bell-big"></canvas>
+              </div>
+              <p class="step-txt">まず、鈴を鳴らしましょう。</p>
+              <button class="pbtn" id="btn-bell" type="button">鈴を鳴らす</button>
+            </div>
+          </div>
+          <div class="step hidden" id="step-bow">
+            <div class="bow-stage">
+              <div id="bow-figure"></div>
+            </div>
+            <p class="step-txt">二礼二拍手、一礼。</p>
+            <button class="pbtn" id="btn-bow" type="button">拝礼する</button>
+          </div>
+          <div class="step hidden" id="step-done">
+            <p class="response">今日も良い一日になりますように。</p>
+            <p class="mini">参拝ありがとうございました。</p>
+            <button class="pbtn" id="btn-omairi-back" type="button">神社へ戻る</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 🎋 おみくじ -->
+    <section class="screen hidden" id="screen-omikuji">
+      <div class="sub-wrap">
+        <h2 class="title-sub">おみくじ</h2>
+        <div class="card panel-paper">
+          <div id="draw-stage">
+            <div class="omi-top" aria-hidden="true">
+              <span class="omi-rail"></span>
+              <div class="omi-hang">
+                <span class="omi-item" id="deco-ofuda"></span>
+                <span class="omi-item" id="deco-omamori"></span>
+                <span class="omi-item" id="deco-flower"></span>
+              </div>
+            </div>
+            <div class="senbako-wrap" id="senbako-shake">
+              <canvas id="ico-senbako-big"></canvas>
+              <div class="stick-pop" id="stick-pop"></div>
+            </div>
+            <p class="step-txt">願いを込めて、引いてください。</p>
+            <button class="pbtn pbtn-big" id="btn-draw" type="button">おみくじを引く</button>
+          </div>
+          <div id="fortune-paper" class="hidden">
+            <p class="f-no" id="f-no"></p>
+            <p class="f-rank" id="f-rank"></p>
+            <div class="f-grid">
+              <div class="f-row"><span class="f-label">願望</span><span class="f-val" id="f-wish"></span></div>
+              <div class="f-row"><span class="f-label">学業</span><span class="f-val" id="f-study"></span></div>
+              <div class="f-row"><span class="f-label">健康</span><span class="f-val" id="f-health"></span></div>
+              <div class="f-row"><span class="f-label">人間関係</span><span class="f-val" id="f-rel"></span></div>
+            </div>
+            <div class="f-row f-color-row">
+              <span class="f-label">今日の幸運色</span>
+              <span class="f-val"><span class="f-color-chip" id="f-color-chip"></span><span id="f-color"></span></span>
+            </div>
+            <div class="f-person">
+              <span class="f-label">今日の幸運人物</span>
+              <span class="f-person-in">
+                <span class="f-person-meta">
+                  <span class="f-person-name" id="f-person-name"></span>
+                  <span class="f-person-line" id="f-person-line"></span>
+                </span>
+                <span class="pix-frame item-sm" id="f-item"></span>
+              </span>
+            </div>
+            <p class="f-msg" id="f-msg"></p>
+            <div id="purify-box" class="hidden">
+              <p class="purify-txt" id="purify-txt">凶籤は、雛に託して厄を祓うことができます。</p>
+              <button class="pbtn" id="btn-purify" type="button">厄運祓除</button>
+              <p class="purify-done hidden" id="purify-done">厄は祓われました。<br>雛が連れていってくれました。</p>
+              <p class="purify-stamp hidden" id="purify-stamp">厄落とし</p>
+            </div>
+            <div id="purify-doll" class="hidden"></div>
+            <div class="f-btns">
+              <button class="pbtn" id="btn-draw-again" type="button">もう一度引く</button>
+              <button class="pbtn pbtn-dark" id="btn-omikuji-back" type="button">神社へ戻る</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ✉ 願い事 -->
+    <section class="screen hidden" id="screen-negai">
+      <div class="sub-wrap">
+        <h2 class="title-sub">願い事</h2>
+        <div class="card panel-paper">
+          <div id="ema-stage">
+            <div class="ema-rope"></div>
+            <div class="ema-board" id="ema-board">
+              <span class="ema-hole"></span>
+              <p class="ema-ask">願い事を書いてください。</p>
+              <label class="visually-hidden" for="wish-input">願い事</label>
+              <textarea id="wish-input" maxlength="60" rows="3" placeholder="例：今年こそ、良い一年になりますように。"></textarea>
+              <p class="ema-count"><span id="wish-count">0</span> / 60</p>
+            </div>
+            <button class="pbtn pbtn-big" id="btn-bind" type="button">願いを結ぶ</button>
+          </div>
+          <div id="bind-done" class="hidden">
+            <div class="rack-mini" id="rack-mini"></div>
+            <p class="response"><span class="ico-inline" id="ico-flower"></span>願い事を預かりました。</p>
+            <p class="mini">どうか、叶いますように。</p>
+            <div class="f-btns">
+              <button class="pbtn" id="btn-negai-more" type="button">もう一つ書く</button>
+              <button class="pbtn pbtn-dark" id="btn-negai-back" type="button">神社へ戻る</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 📜 願い事記録 -->
+    <section class="screen hidden" id="screen-records">
+      <div class="sub-wrap">
+        <h2 class="title-sub">願い事記録</h2>
+        <div class="card panel-paper">
+          <div id="records-empty" class="hidden">
+            <p class="empty-ico" id="ico-ema-big"></p>
+            <p class="step-txt">まだ願い事がありません。</p>
+            <button class="pbtn" id="btn-records-write" type="button">願い事を書く</button>
+          </div>
+          <div id="records-list" class="records-list"></div>
+          <div class="rec-foot">
+            <button class="pbtn pbtn-dark" id="btn-records-back" type="button">神社へ戻る</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 🌀 厄払い｜消灾 -->
+    <section class="screen hidden" id="screen-harae">
+      <div class="sub-wrap">
+        <h2 class="title-sub">厄払い</h2>
+        <div class="card panel-paper">
+          <div class="river" id="river">
+            <div class="river-wave" aria-hidden="true"></div>
+            <div class="hina" id="hina"><canvas id="ico-hina"></canvas></div>
+          </div>
+          <div id="harae-form">
+            <p class="step-txt">最近、手放したいと思っている厄や悩みを、<br>流し雛に託してください。</p>
+            <label class="visually-hidden" for="harae-input">厄や悩み</label>
+            <textarea id="harae-input" maxlength="60" rows="3" placeholder="例：いつも同じことで悩んでしまうこと"></textarea>
+            <div class="f-btns">
+              <button class="pbtn pbtn-big" id="btn-flow" type="button">厄を流す</button>
+            </div>
+          </div>
+          <div id="harae-done" class="hidden">
+            <p class="response">厄は流れていきました。</p>
+            <p class="mini">どうか、もう戻ってきませんように。</p>
+            <p class="mini-cn">厄运已经随水而去了。愿它不要再回来。</p>
+            <div class="f-btns">
+              <button class="pbtn" id="btn-harae-again" type="button">もう一度</button>
+              <button class="pbtn pbtn-dark" id="btn-harae-back" type="button">神社へ戻る</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ⚖ 今日の判決（隐藏入口） -->
+    <section class="screen hidden screen-dark" id="screen-verdict">
+      <div class="sub-wrap">
+        <h2 class="title-sub">今日の判決</h2>
+        <div class="card panel-paper verdict-card">
+          <div class="judge-stage">
+            <div class="pix-frame item-lg" id="item-shikieiki"></div>
+            <canvas id="ico-scale"></canvas>
+          </div>
+          <div id="verdict-idle">
+            <p class="step-txt">四季映姫が、あなたの今日を裁きます。</p>
+            <button class="pbtn pbtn-big" id="btn-judge" type="button">判決を受ける</button>
+          </div>
+          <div id="verdict-result" class="hidden">
+            <p class="v-crime" id="v-crime"></p>
+            <div class="v-seal" id="v-seal"></div>
+            <p class="v-note" id="v-note"></p>
+            <button class="pbtn" id="btn-verdict-back" type="button">神社へ戻る</button>
+          </div>
+          <p class="mini">※ ここは、ひみつの場所。</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 连抽 10 次：四季映姫 -->
+  <div class="overlay hidden" id="overlay-shikieiki">
+    <div class="sk-wrap">
+      <canvas id="ico-shikieiki-big"></canvas>
+      <div class="sk-dialog">
+        <p class="sk-line" id="sk-line-1">「運命は何度も引き直せば変わるものではありません。」</p>
+        <p class="sk-line hidden" id="sk-line-2">本日の判決</p>
+        <p class="sk-seal hidden" id="sk-seal">欲張り——有罪。</p>
+        <button class="pbtn hidden" id="btn-reflect" type="button">反省しました</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 删除确认 -->
+  <div class="overlay hidden" id="modal-confirm">
+    <div class="modal panel-wood">
+      <p id="modal-msg">本当に削除しますか？</p>
+      <div class="modal-btns">
+        <button class="pbtn" id="modal-yes" type="button">はい</button>
+        <button class="pbtn pbtn-dark" id="modal-no" type="button">いいえ</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden" role="status"></div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
